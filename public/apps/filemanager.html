@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 13px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .toolbar {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: #181825;
+            border-bottom: 1px solid #313244;
+            gap: 8px;
+        }
+        .toolbar button {
+            background: #313244;
+            border: none;
+            color: #cdd6f4;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .toolbar button:hover { background: #45475a; }
+        .path-bar {
+            flex: 1;
+            background: #313244;
+            border: none;
+            color: #cdd6f4;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            outline: none;
+        }
+        .main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 180px;
+            background: #181825;
+            border-right: 1px solid #313244;
+            padding: 10px 0;
+            overflow-y: auto;
+        }
+        .sidebar-item {
+            padding: 6px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .sidebar-item:hover { background: #313244; }
+        .sidebar-item.active { background: #313244; border-left: 3px solid #89b4fa; }
+        .file-area {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 10px;
+            align-content: start;
+        }
+        .file-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .file-item:hover { background: rgba(137, 180, 250, 0.1); }
+        .file-item .file-icon { font-size: 36px; margin-bottom: 5px; }
+        .file-item .file-name {
+            font-size: 11px;
+            text-align: center;
+            word-break: break-word;
+            color: #cdd6f4;
+        }
+        .status-bar {
+            padding: 4px 12px;
+            background: #181825;
+            border-top: 1px solid #313244;
+            font-size: 11px;
+            color: #6c7086;
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button id="btn-back" title="Назад">←</button>
+        <button id="btn-up" title="Вверх">↑</button>
+        <input class="path-bar" id="path-bar" value="/home/user" readonly>
+    </div>
+    <div class="main">
+        <div class="sidebar">
+            <div class="sidebar-item" data-path="/home/user">🏠 Дом</div>
+            <div class="sidebar-item" data-path="/home/user/Документы">📄 Документы</div>
+            <div class="sidebar-item" data-path="/home/user/Загрузки">📥 Загрузки</div>
+            <div class="sidebar-item" data-path="/home/user/Изображения">🖼️ Изображения</div>
+            <div class="sidebar-item" data-path="/">💾 Диск C:</div>
+        </div>
+        <div class="file-area" id="file-area"></div>
+    </div>
+    <div class="status-bar" id="status-bar">Готово</div>
+    
+    <script>
+        const fileSystem = {
+            '/': { type: 'dir', children: {
+                'home': { type: 'dir', children: {
+                    'user': { type: 'dir', children: {
+                        'Документы': { type: 'dir', children: {
+                            'readme.txt': { type: 'file', content: 'Добро пожаловать в Windows 12!' },
+                            'заметки.txt': { type: 'file', content: 'Мои заметки...' }
+                        }},
+                        'Загрузки': { type: 'dir', children: {
+                            'setup.exe': { type: 'file', content: '[бинарный файл]' }
+                        }},
+                        'Изображения': { type: 'dir', children: {
+                            'фото.png': { type: 'file', content: '[изображение]' }
+                        }},
+                        '.bashrc': { type: 'file', content: '# bashrc' }
+                    }}
+                }},
+                'etc': { type: 'dir', children: {
+                    'hostname': { type: 'file', content: 'win12-desktop' },
+                    'os-release': { type: 'file', content: 'Windows 12 v12.0.1' }
+                }},
+                'tmp': { type: 'dir', children: {} }
+            }}
+        };
+        
+        let currentPath = '/home/user';
+        let history = ['/home/user'];
+        let historyIndex = 0;
+        
+        const fileArea = document.getElementById('file-area');
+        const pathBar = document.getElementById('path-bar');
+        const statusBar = document.getElementById('status-bar');
+        
+        function getNode(path) {
+            const parts = path.split('/').filter(p => p);
+            let node = fileSystem['/'];
+            for (const part of parts) {
+                if (!node.children || !node.children[part]) return null;
+                node = node.children[part];
+            }
+            return node;
+        }
+        
+        function navigate(path) {
+            const node = getNode(path);
+            if (!node || node.type !== 'dir') return;
+            
+            currentPath = path;
+            pathBar.value = path;
+            
+            if (historyIndex < history.length - 1) {
+                history = history.slice(0, historyIndex + 1);
+            }
+            history.push(path);
+            historyIndex = history.length - 1;
+            
+            render();
+        }
+        
+        function render() {
+            fileArea.innerHTML = '';
+            const node = getNode(currentPath);
+            if (!node || !node.children) {
+                statusBar.textContent = 'Папка пуста';
+                return;
+            }
+            
+            const entries = Object.entries(node.children);
+            statusBar.textContent = `${entries.length} элементов`;
+            
+            entries.forEach(([name, child]) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                
+                let icon = '📄';
+                if (child.type === 'dir') icon = '📁';
+                else if (name.endsWith('.txt')) icon = '📝';
+                else if (name.endsWith('.png') || name.endsWith('.jpg')) icon = '🖼️';
+                else if (name.endsWith('.exe')) icon = '⚙️';
+                
+                item.innerHTML = `
+                    <div class="file-icon">${icon}</div>
+                    <div class="file-name">${name}</div>
+                `;
+                
+                item.addEventListener('dblclick', () => {
+                    if (child.type === 'dir') {
+                        navigate(currentPath === '/' ? '/' + name : currentPath + '/' + name);
+                    } else {
+                        alert(`Файл: ${name}\nСодержимое:\n${child.content}`);
+                    }
+                });
+                
+                fileArea.appendChild(item);
+            });
+        }
+        
+        document.getElementById('btn-back').addEventListener('click', () => {
+            if (historyIndex > 0) {
+                historyIndex--;
+                currentPath = history[historyIndex];
+                pathBar.value = currentPath;
+                render();
+            }
+        });
+        
+        document.getElementById('btn-up').addEventListener('click', () => {
+            if (currentPath === '/') return;
+            const parts = currentPath.split('/').filter(p => p);
+            parts.pop();
+            navigate('/' + parts.join('/') || '/');
+        });
+        
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                navigate(item.dataset.path);
+            });
+        });
+        
+        render();
+    </script>
+</body>
+</html>

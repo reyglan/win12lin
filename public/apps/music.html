@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .album-art {
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3); }
+            50% { box-shadow: 0 10px 60px rgba(102, 126, 234, 0.5); }
+        }
+        .track-info {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .track-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .track-artist {
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+        }
+        .progress-container {
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+            width: 35%;
+            transition: width 0.1s;
+        }
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            margin-top: 5px;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .ctrl-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.2s;
+        }
+        .ctrl-btn:hover { opacity: 1; transform: scale(1.1); }
+        .ctrl-btn.play {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            opacity: 1;
+        }
+        .ctrl-btn.play:hover { transform: scale(1.1); }
+        .playlist {
+            width: 100%;
+            max-width: 300px;
+            margin-top: 25px;
+        }
+        .playlist-title {
+            font-size: 12px;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s;
+            gap: 10px;
+        }
+        .playlist-item:hover { background: rgba(255,255,255,0.05); }
+        .playlist-item.active { background: rgba(102, 126, 234, 0.15); }
+        .playlist-item .pi-icon { font-size: 16px; }
+        .playlist-item .pi-info { flex: 1; }
+        .playlist-item .pi-title { font-size: 12px; }
+        .playlist-item .pi-artist { font-size: 10px; color: rgba(255,255,255,0.4); }
+        .playlist-item .pi-duration { font-size: 10px; color: rgba(255,255,255,0.3); }
+    </style>
+</head>
+<body>
+    <div class="album-art" id="album-art">🎵</div>
+    <div class="track-info">
+        <div class="track-title" id="track-title">Linux Dreams</div>
+        <div class="track-artist" id="track-artist">Владеш & Вихрум</div>
+    </div>
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="time-display">
+            <span id="current-time">1:23</span>
+            <span id="total-time">3:45</span>
+        </div>
+    </div>
+    <div class="controls">
+        <button class="ctrl-btn" id="btn-prev">⏮</button>
+        <button class="ctrl-btn play" id="btn-play">▶</button>
+        <button class="ctrl-btn" id="btn-next">⏭</button>
+    </div>
+    <div class="playlist">
+        <div class="playlist-title">Плейлист</div>
+        <div class="playlist-item active" data-track="0">
+            <span class="pi-icon">🎵</span>
+            <div class="pi-info">
+                <div class="pi-title">Linux Dreams</div>
+                <div class="pi-artist">Владеш & Вихрум</div>
+            </div>
+            <span class="pi-duration">3:45</span>
+        </div>
+        <div class="playlist-item" data-track="1">
+            <span class="pi-icon">🎶</span>
+            <div class="pi-info">
+                <div class="pi-title">Kernel Panic (Chill Mix)</div>
+                <div class="pi-artist">DJ sudo</div>
+            </div>
+            <span class="pi-duration">4:12</span>
+        </div>
+        <div class="playlist-item" data-track="2">
+            <span class="pi-icon">🎸</span>
+            <div class="pi-info">
+                <div class="pi-title">Root Access</div>
+                <div class="pi-artist">The Permissions</div>
+            </div>
+            <span class="pi-duration">2:58</span>
+        </div>
+        <div class="playlist-item" data-track="3">
+            <span class="pi-icon">🎹</span>
+            <div class="pi-info">
+                <div class="pi-title">Pipe Dream</div>
+                <div class="pi-artist">Bash Brothers</div>
+            </div>
+            <span class="pi-duration">5:01</span>
+        </div>
+    </div>
+    
+    <script>
+        const tracks = [
+            { title: 'Linux Dreams', artist: 'Владеш & Вихрум', duration: '3:45', durationSec: 225 },
+            { title: 'Kernel Panic (Chill Mix)', artist: 'DJ sudo', duration: '4:12', durationSec: 252 },
+            { title: 'Root Access', artist: 'The Permissions', duration: '2:58', durationSec: 178 },
+            { title: 'Pipe Dream', artist: 'Bash Brothers', duration: '5:01', durationSec: 301 }
+        ];
+        
+        let currentTrack = 0;
+        let isPlaying = false;
+        let progress = 0;
+        let progressInterval;
+        
+        const trackTitle = document.getElementById('track-title');
+        const trackArtist = document.getElementById('track-artist');
+        const progressFill = document.getElementById('progress-fill');
+        const currentTimeEl = document.getElementById('current-time');
+        const totalTimeEl = document.getElementById('total-time');
+        const btnPlay = document.getElementById('btn-play');
+        
+        function loadTrack(index) {
+            currentTrack = index;
+            const track = tracks[index];
+            trackTitle.textContent = track.title;
+            trackArtist.textContent = track.artist;
+            totalTimeEl.textContent = track.duration;
+            progress = 0;
+            progressFill.style.width = '0%';
+            currentTimeEl.textContent = '0:00';
+            
+            document.querySelectorAll('.playlist-item').forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+        }
+        
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            btnPlay.textContent = isPlaying ? '⏸' : '▶';
+            
+            if (isPlaying) {
+                progressInterval = setInterval(() => {
+                    progress += 1;
+                    const track = tracks[currentTrack];
+                    const percent = (progress / track.durationSec) * 100;
+                    progressFill.style.width = percent + '%';
+                    
+                    const mins = Math.floor(progress / 60);
+                    const secs = progress % 60;
+                    currentTimeEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+                    
+                    if (progress >= track.durationSec) {
+                        nextTrack();
+                    }
+                }, 1000);
+            } else {
+                clearInterval(progressInterval);
+            }
+        }
+        
+        function nextTrack() {
+            clearInterval(progressInterval);
+            isPlaying = false;
+            loadTrack((currentTrack + 1) % tracks.length);
+            togglePlay();
+        }
+        
+        function prevTrack() {
+            clearInterval(progressInterval);
+            isPlaying = false;
+            loadTrack((currentTrack - 1 + tracks.length) % tracks.length);
+            togglePlay();
+        }
+        
+        btnPlay.addEventListener('click', togglePlay);
+        document.getElementById('btn-next').addEventListener('click', nextTrack);
+        document.getElementById('btn-prev').addEventListener('click', prevTrack);
+        
+        document.querySelectorAll('.playlist-item').forEach((item, index) => {
+            item.addEventListener('click', () => {
+                clearInterval(progressInterval);
+                isPlaying = false;
+                loadTrack(index);
+                togglePlay();
+            });
+        });
+        
+        document.getElementById('progress-bar').addEventListener('click', (e) => {
+            const rect = e.target.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            progress = Math.floor(percent * tracks[currentTrack].durationSec);
+            progressFill.style.width = (percent * 100) + '%';
+        });
+    </script>
+</body>
+</html>

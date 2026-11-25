@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0c0c14;
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            height: 100vh;
+            overflow: hidden;
+            padding: 10px;
+        }
+        #terminal-output {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        #input-line {
+            display: flex;
+            align-items: center;
+        }
+        .prompt {
+            color: #00bfff;
+            margin-right: 5px;
+        }
+        #cmd-input {
+            background: transparent;
+            border: none;
+            color: #00ff41;
+            font-family: inherit;
+            font-size: inherit;
+            outline: none;
+            flex: 1;
+            caret-color: #00ff41;
+        }
+        .error { color: #ff4444; }
+        .info { color: #ffaa00; }
+        .success { color: #44ff44; }
+        .dim { color: #666; }
+    </style>
+</head>
+<body>
+    <div id="terminal-output"></div>
+    <div id="input-line">
+        <span class="prompt">user@win12:~$</span>
+        <input type="text" id="cmd-input" autofocus>
+    </div>
+    
+    <script>
+        const output = document.getElementById('terminal-output');
+        const input = document.getElementById('cmd-input');
+        let commandHistory = [];
+        let historyIndex = -1;
+        let currentDir = '/home/user';
+        
+        // Filesystem (shared reference)
+        const fs = {
+            '/': { type: 'dir', children: {
+                'home': { type: 'dir', children: {
+                    'user': { type: 'dir', children: {
+                        'Документы': { type: 'dir', children: {
+                            'readme.txt': { type: 'file', content: 'Добро пожаловать в Windows 12!\nРазработчики: Владеш и Вихрум' },
+                            'заметки.txt': { type: 'file', content: 'TODO:\n- Починить баг в терминале\n- Добавить новые приложения' }
+                        }},
+                        'Загрузки': { type: 'dir', children: {} },
+                        'Изображения': { type: 'dir', children: {} },
+                        '.bashrc': { type: 'file', content: 'export PS1="\\u@win12:\\w$ "' }
+                    }}
+                }},
+                'etc': { type: 'dir', children: {
+                    'hostname': { type: 'file', content: 'win12-desktop' },
+                    'os-release': { type: 'file', content: 'NAME="Windows 12"\nVERSION="12.0.1"\nID=win12' }
+                }},
+                'tmp': { type: 'dir', children: {} }
+            }}
+        };
+        
+        function print(text, className = '') {
+            const line = document.createElement('div');
+            if (className) line.className = className;
+            line.textContent = text;
+            output.appendChild(line);
+        }
+        
+        function printHTML(html) {
+            const line = document.createElement('div');
+            line.innerHTML = html;
+            output.appendChild(line);
+        }
+        
+        function resolvePath(path) {
+            if (!path.startsWith('/')) {
+                path = currentDir + '/' + path;
+            }
+            const parts = path.split('/').filter(p => p);
+            const resolved = [];
+            for (const part of parts) {
+                if (part === '..') resolved.pop();
+                else if (part !== '.') resolved.push(part);
+            }
+            return '/' + resolved.join('/');
+        }
+        
+        function getNode(path) {
+            const resolved = resolvePath(path);
+            if (resolved === '/') return fs['/'];
+            const parts = resolved.split('/').filter(p => p);
+            let node = fs['/'];
+            for (const part of parts) {
+                if (node.type !== 'dir' || !node.children[part]) return null;
+                node = node.children[part];
+            }
+            return node;
+        }
+        
+        function getPrompt() {
+            const display = currentDir.replace('/home/user', '~');
+            return `user@win12:${display}$`;
+        }
+        
+        const commands = {
+            help() {
+                print('Доступные команды:', 'info');
+                print('  ls [path]        - список файлов');
+                print('  cd [path]        - сменить директорию');
+                print('  cat [file]       - показать содержимое файла');
+                print('  pwd              - текущая директория');
+                print('  echo [text]      - вывести текст');
+                print('  whoami           - текущий пользователь');
+                print('  uname            - информация о системе');
+                print('  date             - текущая дата');
+                print('  clear            - очистить экран');
+                print('  neofetch         - информация о системе (красиво)');
+                print('  history          - история команд');
+                print('  help             - эта справка');
+            },
+            
+            ls(args) {
+                const target = args[0] || currentDir;
+                const node = getNode(target);
+                if (!node) { print(`ls: нет такого файла: ${target}`, 'error'); return; }
+                if (node.type !== 'dir') { print(target); return; }
+                
+                const entries = Object.entries(node.children);
+                if (entries.length === 0) { print('(пусто)', 'dim'); return; }
+                
+                entries.forEach(([name, child]) => {
+                    const suffix = child.type === 'dir' ? '/' : '';
+                    const color = child.type === 'dir' ? 'info' : '';
+                    print(`  ${name}${suffix}`, color);
+                });
+            },
+            
+            cd(args) {
+                const target = args[0] || '/home/user';
+                const resolved = resolvePath(target === '~' ? '/home/user' : target);
+                const node = getNode(resolved);
+                if (!node) { print(`cd: нет такого каталога: ${target}`, 'error'); return; }
+                if (node.type !== 'dir') { print(`cd: не является каталогом: ${target}`, 'error'); return; }
+                currentDir = resolved;
+            },
+            
+            cat(args) {
+                if (!args[0]) { print('cat: укажите файл', 'error'); return; }
+                const node = getNode(args[0]);
+                if (!node) { print(`cat: файл не найден: ${args[0]}`, 'error'); return; }
+                if (node.type !== 'file') { print(`cat: это каталог: ${args[0]}`, 'error'); return; }
+                print(node.content);
+            },
+            
+            pwd() {
+                print(currentDir);
+            },
+            
+            echo(args) {
+                print(args.join(' '));
+            },
+            
+            whoami() {
+                print('user');
+            },
+            
+            uname(args) {
+                if (args.includes('-a')) {
+                    print('Linux win12-desktop 6.8.0-win12 #1 SMP x86_64 GNU/Linux (Windows 12 Shell)');
+                } else {
+                    print('Linux');
+                }
+            },
+            
+            date() {
+                print(new Date().toLocaleString('ru-RU'));
+            },
+            
+            clear() {
+                output.innerHTML = '';
+            },
+            
+            history() {
+                commandHistory.forEach((cmd, i) => {
+                    print(`  ${i + 1}  ${cmd}`, 'dim');
+                });
+            },
+            
+            neofetch() {
+                const lines = [
+                    '<span class="info">        ████████        </span>  <span class="success">user</span>@<span class="success">win12-desktop</span>',
+                    '<span class="info">      ██        ██      </span>  ─────────────────',
+                    '<span class="info">    ██   ████  ████ ██   </span>  <span class="info">OS:</span> Windows 12 v12.0.1',
+                    '<span class="info">   ██   ██  ██ ██  ██ ██  </span>  <span class="info">Kernel:</span> 6.8.0-win12',
+                    '<span class="info">   ██   ████  ████   ██ ██  </span>  <span class="info">Shell:</span> Win12-Terminal 2.0',
+                    '<span class="info">   ██            █    ██ ██  </span>  <span class="info">DE:</span> Windows12-Shell',
+                    '<span class="info">    ██              ██   ██  </span>  <span class="info">WM:</span> HTML-WindowManager',
+                    '<span class="info">      ██        ██      </span>  <span class="info">Developers:</span> Владеш, Вихрум',
+                    '<span class="info">        ████████        </span>  <span class="info">Uptime:</span> ' + Math.floor((Date.now() - bootTime) / 1000) + 's',
+                ];
+                lines.forEach(l => printHTML(l));
+            },
+            
+            exit() {
+                print('Выход из терминала...', 'dim');
+                setTimeout(() => {
+                    window.parent.postMessage({ type: 'close-window' }, '*');
+                }, 300);
+            }
+        };
+        
+        let bootTime = Date.now();
+        
+        // Welcome message
+        print('╔══════════════════════════════════════════╗');
+        print('║  Windows 12 Terminal v2.0               ║');
+        print('║  Ядро Linux 6.8.0-win12                 ║');
+        print('║  by Владеш & Вихрум                      ║');
+        print('╚══════════════════════════════════════════╝');
+        print('');
+        print('Введите "help" для списка команд.', 'dim');
+        print('');
+        
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = input.value.trim();
+                const prompt = getPrompt();
+                
+                print(`${prompt} ${cmd}`);
+                
+                if (cmd) {
+                    commandHistory.push(cmd);
+                    historyIndex = commandHistory.length;
+                    
+                    const parts = cmd.split(/\s+/);
+                    const command = parts[0];
+                    const args = parts.slice(1);
+                    
+                    if (commands[command]) {
+                        commands[command](args);
+                    } else {
+                        print(`${command}: команда не найдена. Введите "help" для справки.`, 'error');
+                    }
+                }
+                
+                input.value = '';
+                document.querySelector('.prompt').textContent = getPrompt();
+                output.scrollTop = output.scrollHeight;
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    input.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    input.value = commandHistory[historyIndex];
+                } else {
+                    historyIndex = commandHistory.length;
+                    input.value = '';
+                }
+            }
+        });
+        
+        // Click to focus
+        document.body.addEventListener('click', () => input.focus());
+        
+        // Listen for close message
+        window.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'focus') {
+                input.focus();
+            }
+        });
+    </script>
+</body>
+</html>

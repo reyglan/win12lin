@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1a1a2e;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+        .display {
+            background: #0f0f1a;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: right;
+            margin-bottom: 15px;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .expression {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+            min-height: 18px;
+        }
+        .result {
+            font-size: 36px;
+            font-weight: 300;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            flex: 1;
+        }
+        .btn {
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn:hover { transform: scale(1.05); }
+        .btn:active { transform: scale(0.95); }
+        .btn-num {
+            background: #2a2a3e;
+            color: white;
+        }
+        .btn-op {
+            background: #3a3a5e;
+            color: #89b4fa;
+        }
+        .btn-func {
+            background: #1e1e30;
+            color: #f38ba8;
+            font-size: 14px;
+        }
+        .btn-eq {
+            background: #89b4fa;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+        .btn-zero { grid-column: span 2; }
+    </style>
+</head>
+<body>
+    <div class="display">
+        <div class="expression" id="expression"></div>
+        <div class="result" id="result">0</div>
+    </div>
+    <div class="buttons">
+        <button class="btn btn-func" data-action="clear">C</button>
+        <button class="btn btn-func" data-action="backspace">⌫</button>
+        <button class="btn btn-func" data-action="percent">%</button>
+        <button class="btn btn-op" data-action="op" data-value="/">÷</button>
+        
+        <button class="btn btn-num" data-action="num" data-value="7">7</button>
+        <button class="btn btn-num" data-action="num" data-value="8">8</button>
+        <button class="btn btn-num" data-action="num" data-value="9">9</button>
+        <button class="btn btn-op" data-action="op" data-value="*">×</button>
+        
+        <button class="btn btn-num" data-action="num" data-value="4">4</button>
+        <button class="btn btn-num" data-action="num" data-value="5">5</button>
+        <button class="btn btn-num" data-action="num" data-value="6">6</button>
+        <button class="btn btn-op" data-action="op" data-value="-">−</button>
+        
+        <button class="btn btn-num" data-action="num" data-value="1">1</button>
+        <button class="btn btn-num" data-action="num" data-value="2">2</button>
+        <button class="btn btn-num" data-action="num" data-value="3">3</button>
+        <button class="btn btn-op" data-action="op" data-value="+">+</button>
+        
+        <button class="btn btn-func" data-action="negate">±</button>
+        <button class="btn btn-num" data-action="num" data-value="0">0</button>
+        <button class="btn btn-num" data-action="dot">.</button>
+        <button class="btn btn-eq" data-action="equals">=</button>
+    </div>
+    
+    <script>
+        let currentInput = '0';
+        let expression = '';
+        let shouldReset = false;
+        
+        const resultEl = document.getElementById('result');
+        const expressionEl = document.getElementById('expression');
+        
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const action = btn.dataset.action;
+                const value = btn.dataset.value;
+                
+                switch(action) {
+                    case 'num':
+                        if (currentInput === '0' || shouldReset) {
+                            currentInput = value;
+                            shouldReset = false;
+                        } else {
+                            currentInput += value;
+                        }
+                        break;
+                    case 'op':
+                        expression += currentInput + ' ' + value + ' ';
+                        currentInput = '0';
+                        shouldReset = false;
+                        break;
+                    case 'equals':
+                        expression += currentInput;
+                        try {
+                            const result = eval(expression.replace(/[^0-9+\-*/.() ]/g, ''));
+                            currentInput = String(Math.round(result * 100000000) / 100000000);
+                        } catch(e) {
+                            currentInput = 'Ошибка';
+                        }
+                        expression = '';
+                        shouldReset = true;
+                        break;
+                    case 'clear':
+                        currentInput = '0';
+                        expression = '';
+                        shouldReset = false;
+                        break;
+                    case 'backspace':
+                        if (currentInput.length > 1) {
+                            currentInput = currentInput.slice(0, -1);
+                        } else {
+                            currentInput = '0';
+                        }
+                        break;
+                    case 'dot':
+                        if (!currentInput.includes('.')) {
+                            currentInput += '.';
+                        }
+                        break;
+                    case 'percent':
+                        currentInput = String(parseFloat(currentInput) / 100);
+                        break;
+                    case 'negate':
+                        if (currentInput !== '0') {
+                            currentInput = currentInput.startsWith('-') ? currentInput.slice(1) : '-' + currentInput;
+                        }
+                        break;
+                }
+                
+                resultEl.textContent = currentInput;
+                expressionEl.textContent = expression;
+            });
+        });
+        
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                document.querySelector(`[data-value="${e.key}"][data-action="num"]`).click();
+            } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                document.querySelector(`[data-value="${e.key}"]`).click();
+            } else if (e.key === 'Enter' || e.key === '=') {
+                document.querySelector('[data-action="equals"]').click();
+            } else if (e.key === 'Escape') {
+                document.querySelector('[data-action="clear"]').click();
+            } else if (e.key === 'Backspace') {
+                document.querySelector('[data-action="backspace"]').click();
+            }
+        });
+    </script>
+</body>
+</html>
