@@ -17,9 +17,12 @@ const WindowManager = {
         editor: { title: 'Редактор', icon: '📝', url: 'apps/editor.html', width: 700, height: 500 },
         settings: { title: 'Настройки', icon: '⚙️', url: 'apps/settings.html', width: 650, height: 480 },
         calculator: { title: 'Калькулятор', icon: '🧮', url: 'apps/calculator.html', width: 320, height: 450 },
-        about: { title: 'О системе', icon: 'ℹ️', url: 'apps/about.html', width: 500, height: 400 },
+        about: { title: 'О системе', icon: 'ℹ️', url: 'apps/about.html', width: 500, height: 420 },
         paint: { title: 'Рисовалка', icon: '🎨', url: 'apps/paint.html', width: 700, height: 520 },
-        music: { title: 'Музыка', icon: '🎵', url: 'apps/music.html', width: 400, height: 350 }
+        music: { title: 'Музыка', icon: '🎵', url: 'apps/music.html', width: 400, height: 500 },
+        snake: { title: 'Змейка', icon: '🐍', url: 'apps/snake.html', width: 460, height: 560 },
+        taskmanager: { title: 'Диспетчер задач', icon: '📊', url: 'apps/taskmanager.html', width: 650, height: 480 },
+        weather: { title: 'Погода', icon: '🌤️', url: 'apps/weather.html', width: 400, height: 500 }
     },
     
     openApp(appId) {

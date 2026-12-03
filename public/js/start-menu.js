@@ -37,7 +37,7 @@ const StartMenu = {
             }
         });
         
-        // Search
+        // Taskbar search
         const searchInput = document.getElementById('search-input');
         searchInput.addEventListener('input', (e) => {
             this.filterApps(e.target.value);
@@ -45,6 +45,21 @@ const StartMenu = {
         
         searchInput.addEventListener('focus', () => {
             if (!this.isOpen) this.open();
+        });
+        
+        // Start menu search
+        const startSearchInput = document.getElementById('start-search-input');
+        if (startSearchInput) {
+            startSearchInput.addEventListener('input', (e) => {
+                this.filterApps(e.target.value);
+            });
+        }
+        
+        // Keyboard shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.isOpen) {
+                this.close();
+            }
         });
     },
     
@@ -56,11 +71,19 @@ const StartMenu = {
     open() {
         document.getElementById('start-menu').classList.remove('hidden');
         this.isOpen = true;
+        const searchInput = document.getElementById('start-search-input');
+        if (searchInput) setTimeout(() => searchInput.focus(), 100);
     },
     
     close() {
         document.getElementById('start-menu').classList.add('hidden');
         this.isOpen = false;
+        // Clear search
+        const searchInput = document.getElementById('start-search-input');
+        const taskbarSearch = document.getElementById('search-input');
+        if (searchInput) searchInput.value = '';
+        if (taskbarSearch) taskbarSearch.value = '';
+        this.filterApps('');
     },
     
     filterApps(query) {
@@ -81,9 +104,17 @@ const StartMenu = {
         setTimeout(() => {
             document.body.innerHTML = `
                 <div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#000;color:#888;font-family:sans-serif;flex-direction:column;">
-                    <p style="font-size:18px;margin-bottom:10px;">Завершение работы...</p>
-                    <p style="font-size:12px;color:#555;">Windows 12 by Владеш & Вихрум</p>
-                    <p style="font-size:12px;color:#444;margin-top:20px;cursor:pointer;" onclick="location.reload()">Нажмите для перезагрузки</p>
+                    <div style="margin-bottom:30px;">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;width:40px;height:40px;margin:0 auto;">
+                            <div style="background:#0078d4;border-radius:2px;"></div>
+                            <div style="background:#0078d4;border-radius:2px;"></div>
+                            <div style="background:#0078d4;border-radius:2px;"></div>
+                            <div style="background:#0078d4;border-radius:2px;"></div>
+                        </div>
+                    </div>
+                    <p style="font-size:16px;margin-bottom:10px;">Завершение работы...</p>
+                    <p style="font-size:11px;color:#444;">Windows 12 by Владеш & Вихрум</p>
+                    <p style="font-size:11px;color:#333;margin-top:30px;cursor:pointer;padding:8px 16px;border:1px solid #333;border-radius:4px;" onclick="location.reload()">Перезагрузить</p>
                 </div>
             `;
             document.body.style.opacity = '1';

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a14;
+            color: #a6e3a1;
+            font-family: 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            width: 400px;
+            margin-bottom: 10px;
+            padding: 0 5px;
+        }
+        .score { font-size: 14px; }
+        .score span { color: #f9e2af; }
+        canvas {
+            border: 2px solid #313244;
+            border-radius: 4px;
+            background: #11111b;
+        }
+        .game-controls {
+            margin-top: 15px;
+            text-align: center;
+        }
+        .game-controls p {
+            font-size: 11px;
+            color: #6c7086;
+            margin-bottom: 8px;
+        }
+        .mobile-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 40px);
+            grid-template-rows: repeat(2, 40px);
+            gap: 4px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .mobile-btn {
+            background: #313244;
+            border: none;
+            color: #cdd6f4;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mobile-btn:hover { background: #45475a; }
+        .overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(17, 17, 27, 0.95);
+            border: 1px solid #313244;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            display: none;
+        }
+        .overlay h2 { color: #f38ba8; margin-bottom: 10px; }
+        .overlay p { color: #6c7086; font-size: 12px; margin-bottom: 15px; }
+        .overlay button {
+            background: #a6e3a1;
+            color: #11111b;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-header">
+        <div class="score">Счёт: <span id="score">0</span></div>
+        <div class="score">Рекорд: <span id="highscore">0</span></div>
+    </div>
+    <canvas id="game" width="400" height="400"></canvas>
+    <div class="game-controls">
+        <p>Управление: WASD / Стрелки</p>
+        <div class="mobile-controls">
+            <div></div>
+            <button class="mobile-btn" data-dir="up">▲</button>
+            <div></div>
+            <button class="mobile-btn" data-dir="left">◄</button>
+            <button class="mobile-btn" data-dir="down">▼</button>
+            <button class="mobile-btn" data-dir="right">►</button>
+        </div>
+    </div>
+    <div class="overlay" id="overlay">
+        <h2 id="overlay-title">Game Over</h2>
+        <p id="overlay-text">Ваш счёт: 0</p>
+        <button id="overlay-btn">Играть снова</button>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        
+        let snake = [{ x: 10, y: 10 }];
+        let food = { x: 15, y: 15 };
+        let dx = 1, dy = 0;
+        let score = 0;
+        let highscore = parseInt(localStorage.getItem('snake-highscore') || '0');
+        let gameRunning = false;
+        let gameSpeed = 120;
+        let gameLoop;
+        
+        document.getElementById('highscore').textContent = highscore;
+        
+        function init() {
+            snake = [{ x: 10, y: 10 }];
+            dx = 1; dy = 0;
+            score = 0;
+            gameSpeed = 120;
+            document.getElementById('score').textContent = '0';
+            placeFood();
+            gameRunning = true;
+            document.getElementById('overlay').style.display = 'none';
+            clearInterval(gameLoop);
+            gameLoop = setInterval(update, gameSpeed);
+        }
+        
+        function placeFood() {
+            food = {
+                x: Math.floor(Math.random() * tileCount),
+                y: Math.floor(Math.random() * tileCount)
+            };
+            // Не ставить на змейку
+            for (const seg of snake) {
+                if (seg.x === food.x && seg.y === food.y) {
+                    placeFood();
+                    return;
+                }
+            }
+        }
+        
+        function update() {
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+            
+            // Проверка столкновений со стенами
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                gameOver();
+                return;
+            }
+            
+            // Проверка столкновений с собой
+            for (const seg of snake) {
+                if (seg.x === head.x && seg.y === head.y) {
+                    gameOver();
+                    return;
+                }
+            }
+            
+            snake.unshift(head);
+            
+            // Еда
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                document.getElementById('score').textContent = score;
+                placeFood();
+                // Ускорение
+                if (gameSpeed > 60) {
+                    gameSpeed -= 2;
+                    clearInterval(gameLoop);
+                    gameLoop = setInterval(update, gameSpeed);
+                }
+            } else {
+                snake.pop();
+            }
+            
+            draw();
+        }
+        
+        function draw() {
+            // Фон
+            ctx.fillStyle = '#11111b';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Сетка
+            ctx.strokeStyle = '#181825';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < tileCount; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * gridSize, 0);
+                ctx.lineTo(i * gridSize, canvas.height);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i * gridSize);
+                ctx.lineTo(canvas.width, i * gridSize);
+                ctx.stroke();
+            }
+            
+            // Змейка
+            snake.forEach((seg, i) => {
+                const brightness = 1 - (i / snake.length) * 0.5;
+                ctx.fillStyle = `rgba(166, 227, 161, ${brightness})`;
+                ctx.fillRect(seg.x * gridSize + 1, seg.y * gridSize + 1, gridSize - 2, gridSize - 2);
+                
+                if (i === 0) {
+                    // Глаза
+                    ctx.fillStyle = '#11111b';
+                    const eyeSize = 3;
+                    if (dx === 1) {
+                        ctx.fillRect(seg.x * gridSize + 13, seg.y * gridSize + 5, eyeSize, eyeSize);
+                        ctx.fillRect(seg.x * gridSize + 13, seg.y * gridSize + 12, eyeSize, eyeSize);
+                    } else if (dx === -1) {
+                        ctx.fillRect(seg.x * gridSize + 4, seg.y * gridSize + 5, eyeSize, eyeSize);
+                        ctx.fillRect(seg.x * gridSize + 4, seg.y * gridSize + 12, eyeSize, eyeSize);
+                    } else if (dy === -1) {
+                        ctx.fillRect(seg.x * gridSize + 5, seg.y * gridSize + 4, eyeSize, eyeSize);
+                        ctx.fillRect(seg.x * gridSize + 12, seg.y * gridSize + 4, eyeSize, eyeSize);
+                    } else {
+                        ctx.fillRect(seg.x * gridSize + 5, seg.y * gridSize + 13, eyeSize, eyeSize);
+                        ctx.fillRect(seg.x * gridSize + 12, seg.y * gridSize + 13, eyeSize, eyeSize);
+                    }
+                }
+            });
+            
+            // Еда
+            ctx.fillStyle = '#f38ba8';
+            ctx.beginPath();
+            ctx.arc(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Свечение еды
+            ctx.fillStyle = 'rgba(243, 139, 168, 0.2)';
+            ctx.beginPath();
+            ctx.arc(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, gridSize/2 + 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        function gameOver() {
+            gameRunning = false;
+            clearInterval(gameLoop);
+            
+            if (score > highscore) {
+                highscore = score;
+                localStorage.setItem('snake-highscore', highscore);
+                document.getElementById('highscore').textContent = highscore;
+            }
+            
+            document.getElementById('overlay-title').textContent = 'Игра окончена!';
+            document.getElementById('overlay-text').textContent = `Ваш счёт: ${score}`;
+            document.getElementById('overlay').style.display = 'block';
+        }
+        
+        // Управление
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+            switch(e.key) {
+                case 'ArrowUp': case 'w': case 'W': case 'ц': case 'Ц':
+                    if (dy !== 1) { dx = 0; dy = -1; } break;
+                case 'ArrowDown': case 's': case 'S': case 'ы': case 'Ы':
+                    if (dy !== -1) { dx = 0; dy = 1; } break;
+                case 'ArrowLeft': case 'a': case 'A': case 'ф': case 'Ф':
+                    if (dx !== 1) { dx = -1; dy = 0; } break;
+                case 'ArrowRight': case 'd': case 'D': case 'в': case 'В':
+                    if (dx !== -1) { dx = 1; dy = 0; } break;
+            }
+        });
+        
+        // Мобильные кнопки
+        document.querySelectorAll('.mobile-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!gameRunning) return;
+                const dir = btn.dataset.dir;
+                switch(dir) {
+                    case 'up': if (dy !== 1) { dx = 0; dy = -1; } break;
+                    case 'down': if (dy !== -1) { dx = 0; dy = 1; } break;
+                    case 'left': if (dx !== 1) { dx = -1; dy = 0; } break;
+                    case 'right': if (dx !== -1) { dx = 1; dy = 0; } break;
+                }
+            });
+        });
+        
+        document.getElementById('overlay-btn').addEventListener('click', init);
+        
+        // Старт
+        init();
+    </script>
+</body>
+</html>

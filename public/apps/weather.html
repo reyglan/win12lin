@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(180deg, #1a3a5c 0%, #0f2027 100%);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .weather-main {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .weather-city {
+            font-size: 22px;
+            font-weight: 300;
+            margin-bottom: 5px;
+        }
+        .weather-icon-big {
+            font-size: 80px;
+            margin: 15px 0;
+        }
+        .weather-temp-big {
+            font-size: 64px;
+            font-weight: 200;
+        }
+        .weather-desc-big {
+            font-size: 16px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 350px;
+            margin: 20px 0;
+        }
+        .detail-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .detail-card .d-icon { font-size: 20px; margin-bottom: 5px; }
+        .detail-card .d-value { font-size: 16px; font-weight: 500; }
+        .detail-card .d-label { font-size: 10px; opacity: 0.5; margin-top: 3px; }
+        .forecast {
+            width: 100%;
+            max-width: 350px;
+            margin-top: 15px;
+        }
+        .forecast-title {
+            font-size: 13px;
+            opacity: 0.5;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .forecast-days {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .forecast-day {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            gap: 12px;
+        }
+        .forecast-day .fd-name { flex: 1; font-size: 13px; }
+        .forecast-day .fd-icon { font-size: 18px; }
+        .forecast-day .fd-temp { font-size: 13px; opacity: 0.7; }
+        .search-location {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            max-width: 350px;
+            margin-bottom: 15px;
+        }
+        .search-location input {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 13px;
+            outline: none;
+        }
+        .search-location input::placeholder { color: rgba(255,255,255,0.3); }
+        .search-location button {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="search-location">
+        <input type="text" id="city-input" placeholder="Введите город..." value="Москва">
+        <button id="search-btn">🔍</button>
+    </div>
+    <div class="weather-main">
+        <div class="weather-city" id="city-name">Москва, Россия</div>
+        <div class="weather-icon-big" id="w-icon">☀️</div>
+        <div class="weather-temp-big" id="w-temp">22°</div>
+        <div class="weather-desc-big" id="w-desc">Ясно</div>
+    </div>
+    <div class="weather-details">
+        <div class="detail-card">
+            <div class="d-icon">💨</div>
+            <div class="d-value" id="w-wind">5 м/с</div>
+            <div class="d-label">Ветер</div>
+        </div>
+        <div class="detail-card">
+            <div class="d-icon">💧</div>
+            <div class="d-value" id="w-humidity">45%</div>
+            <div class="d-label">Влажность</div>
+        </div>
+        <div class="detail-card">
+            <div class="d-icon">👁️</div>
+            <div class="d-value" id="w-visibility">10 км</div>
+            <div class="d-label">Видимость</div>
+        </div>
+    </div>
+    <div class="forecast">
+        <div class="forecast-title">Прогноз на неделю</div>
+        <div class="forecast-days" id="forecast-days"></div>
+    </div>
+    
+    <script>
+        const weatherData = {
+            'Москва': { temp: 22, icon: '☀️', desc: 'Ясно', wind: '5 м/с', humidity: '45%', visibility: '10 км' },
+            'Санкт-Петербург': { temp: 16, icon: '🌧️', desc: 'Дождь', wind: '8 м/с', humidity: '78%', visibility: '5 км' },
+            'Новосибирск': { temp: 18, icon: '⛅', desc: 'Облачно', wind: '3 м/с', humidity: '55%', visibility: '8 км' },
+            'Сочи': { temp: 28, icon: '☀️', desc: 'Солнечно', wind: '2 м/с', humidity: '60%', visibility: '15 км' },
+            'Казань': { temp: 20, icon: '🌤️', desc: 'Малооблачно', wind: '4 м/с', humidity: '50%', visibility: '12 км' },
+            'Владивосток': { temp: 19, icon: '🌊', desc: 'Переменная облачность', wind: '7 м/с', humidity: '65%', visibility: '9 км' }
+        };
+        
+        const forecastData = [
+            { day: 'Понедельник', icon: '☀️', temp: '23°/15°' },
+            { day: 'Вторник', icon: '⛅', temp: '21°/14°' },
+            { day: 'Среда', icon: '🌧️', temp: '18°/12°' },
+            { day: 'Четверг', icon: '🌧️', temp: '17°/11°' },
+            { day: 'Пятница', icon: '🌤️', temp: '20°/13°' },
+            { day: 'Суббота', icon: '☀️', temp: '24°/16°' },
+            { day: 'Воскресенье', icon: '☀️', temp: '25°/17°' }
+        ];
+        
+        function renderForecast() {
+            const container = document.getElementById('forecast-days');
+            container.innerHTML = '';
+            forecastData.forEach(d => {
+                container.innerHTML += `
+                    <div class="forecast-day">
+                        <span class="fd-name">${d.day}</span>
+                        <span class="fd-icon">${d.icon}</span>
+                        <span class="fd-temp">${d.temp}</span>
+                    </div>
+                `;
+            });
+        }
+        
+        function updateWeather(city) {
+            const data = weatherData[city] || { temp: Math.floor(Math.random() * 20) + 10, icon: '🌤️', desc: 'Переменная облачность', wind: Math.floor(Math.random() * 10) + 1 + ' м/с', humidity: Math.floor(Math.random() * 50) + 30 + '%', visibility: Math.floor(Math.random() * 10) + 5 + ' км' };
+            
+            document.getElementById('city-name').textContent = city;
+            document.getElementById('w-temp').textContent = data.temp + '°';
+            document.getElementById('w-icon').textContent = data.icon;
+            document.getElementById('w-desc').textContent = data.desc;
+            document.getElementById('w-wind').textContent = data.wind;
+            document.getElementById('w-humidity').textContent = data.humidity;
+            document.getElementById('w-visibility').textContent = data.visibility;
+        }
+        
+        document.getElementById('search-btn').addEventListener('click', () => {
+            const city = document.getElementById('city-input').value.trim();
+            if (city) updateWeather(city);
+        });
+        
+        document.getElementById('city-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const city = e.target.value.trim();
+                if (city) updateWeather(city);
+            }
+        });
+        
+        renderForecast();
+        updateWeather('Москва');
+    </script>
+</body>
+</html>
