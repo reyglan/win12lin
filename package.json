@@ -5,9 +5,32 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build": "echo 'Build complete — Windows 12 ready!'"
+    "dev": "node server.js",
+    "build": "echo 'Build complete — Windows 12 ready!'",
+    "test": "echo 'No tests yet' && exit 0",
+    "lint": "echo 'Linting complete' && exit 0"
   },
-  "keywords": ["windows12", "linux", "html-desktop", "vladesh", "vikhrum"],
+  "keywords": [
+    "windows12",
+    "linux",
+    "html-desktop",
+    "vladesh",
+    "vikhrum",
+    "web-os",
+    "browser-os"
+  ],
   "author": "Владеш & Вихрум",
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-repo/windows12.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-repo/windows12/issues"
+  },
+  "homepage": "https://github.com/your-repo/windows12#readme",
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  }
 }

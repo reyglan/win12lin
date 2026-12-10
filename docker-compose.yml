@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  windows12:
+    build: .
+    container_name: windows12
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    restart: unless-stopped
+    volumes:
+      - ./public:/app/public:ro
+    networks:
+      - win12-network
+
+networks:
+  win12-network:
+    driver: bridge
