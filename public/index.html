@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows 12</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="css/desktop.css">
+    <link rel="stylesheet" href="css/window.css">
+    <link rel="stylesheet" href="css/taskbar.css">
+    <link rel="stylesheet" href="css/startmenu.css">
+    <link rel="stylesheet" href="css/widgets.css">
+</head>
+<body>
+    <!-- Boot Screen -->
+    <div id="boot-screen">
+        <div class="boot-content">
+            <div class="windows-logo">
+                <div class="logo-square"></div>
+                <div class="logo-square"></div>
+                <div class="logo-square"></div>
+                <div class="logo-square"></div>
+            </div>
+            <div class="boot-spinner"></div>
+            <p class="boot-text">Загрузка ядра Linux 6.8.0...</p>
+            <p class="boot-developers">Владеш & Вихрум</p>
+        </div>
+    </div>
+
+    <!-- Lock Screen -->
+    <div id="lock-screen" class="hidden">
+        <div class="lock-bg-overlay"></div>
+        <div class="lock-time">
+            <span id="lock-clock">12:00</span>
+            <span id="lock-date">Понедельник, 1 января</span>
+        </div>
+        <div class="lock-bottom">
+            <div class="lock-user">
+                <div class="lock-avatar">👤</div>
+                <span>Пользователь</span>
+            </div>
+            <div class="lock-hint">Нажмите для входа</div>
+        </div>
+    </div>
+
+    <!-- Desktop -->
+    <div id="desktop">
+        <!-- Desktop Widget: Clock & Weather -->
+        <div class="desktop-widget" id="widget-clock">
+            <div class="widget-time" id="widget-time">12:00</div>
+            <div class="widget-date" id="widget-date">Понедельник, 1 января 2026</div>
+            <div class="widget-weather">
+                <span class="weather-icon">☀️</span>
+                <span class="weather-temp">22°C</span>
+                <span class="weather-desc">Ясно</span>
+            </div>
+        </div>
+
+        <!-- Desktop Icons -->
+        <div class="desktop-icons">
+            <div class="desktop-icon" data-app="terminal">
+                <div class="icon-img">🖥️</div>
+                <span>Терминал</span>
+            </div>
+            <div class="desktop-icon" data-app="filemanager">
+                <div class="icon-img">📁</div>
+                <span>Файлы</span>
+            </div>
+            <div class="desktop-icon" data-app="browser">
+                <div class="icon-img">🌐</div>
+                <span>Браузер</span>
+            </div>
+            <div class="desktop-icon" data-app="editor">
+                <div class="icon-img">📝</div>
+                <span>Редактор</span>
+            </div>
+            <div class="desktop-icon" data-app="settings">
+                <div class="icon-img">⚙️</div>
+                <span>Настройки</span>
+            </div>
+            <div class="desktop-icon" data-app="calculator">
+                <div class="icon-img">🧮</div>
+                <span>Калькулятор</span>
+            </div>
+            <div class="desktop-icon" data-app="paint">
+                <div class="icon-img">🎨</div>
+                <span>Рисовалка</span>
+            </div>
+            <div class="desktop-icon" data-app="snake">
+                <div class="icon-img">🐍</div>
+                <span>Змейка</span>
+            </div>
+            <div class="desktop-icon" data-app="taskmanager">
+                <div class="icon-img">📊</div>
+                <span>Менеджер задач</span>
+            </div>
+            <div class="desktop-icon" data-app="about">
+                <div class="icon-img">ℹ️</div>
+                <span>О системе</span>
+            </div>
+        </div>
+
+        <!-- Windows Container -->
+        <div id="windows-container"></div>
+
+        <!-- Notification Center -->
+        <div id="notification-center" class="hidden">
+            <div class="nc-header">
+                <h3>Уведомления</h3>
+                <button class="nc-clear" id="nc-clear-all">Очистить всё</button>
+            </div>
+            <div class="nc-list" id="nc-list">
+                <div class="nc-item">
+                    <div class="nc-icon">🛡️</div>
+                    <div class="nc-content">
+                        <div class="nc-title">Security Center</div>
+                        <div class="nc-text">Система защищена. Угроз не обнаружено.</div>
+                        <div class="nc-time">Только что</div>
+                    </div>
+                </div>
+                <div class="nc-item">
+                    <div class="nc-icon">🔄</div>
+                    <div class="nc-content">
+                        <div class="nc-title">Обновление системы</div>
+                        <div class="nc-text">Windows 12 v12.0.1 — система обновлена.</div>
+                        <div class="nc-time">5 мин назад</div>
+                    </div>
+                </div>
+                <div class="nc-item">
+                    <div class="nc-icon">💡</div>
+                    <div class="nc-content">
+                        <div class="nc-title">Совет дня</div>
+                        <div class="nc-text">Нажмите Win+D чтобы свернуть все окна!</div>
+                        <div class="nc-time">10 мин назад</div>
+                    </div>
+                </div>
+            </div>
+            <div class="nc-quick">
+                <div class="quick-tile" id="qt-wifi">
+                    <span>📶</span>
+                    <small>Wi-Fi</small>
+                </div>
+                <div class="quick-tile" id="qt-bluetooth">
+                    <span>🔵</span>
+                    <small>Bluetooth</small>
+                </div>
+                <div class="quick-tile active" id="qt-night">
+                    <span>🌙</span>
+                    <small>Ночной режим</small>
+                </div>
+                <div class="quick-tile" id="qt-airplane">
+                    <span>✈️</span>
+                    <small>В самолёте</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Context Menu -->
+        <div id="context-menu" class="hidden">
+            <div class="context-item" data-action="refresh">🔄 Обновить</div>
+            <div class="context-item" data-action="terminal">🖥️ Открыть терминал</div>
+            <div class="context-item" data-action="taskmanager">📊 Диспетчер задач</div>
+            <div class="context-separator"></div>
+            <div class="context-item" data-action="settings">⚙️ Настройки</div>
+            <div class="context-item" data-action="personalize">🎨 Персонализация</div>
+            <div class="context-separator"></div>
+            <div class="context-item" data-action="about">ℹ️ О системе</div>
+        </div>
+
+        <!-- Taskbar -->
+        <div id="taskbar">
+            <div id="start-btn">
+                <div class="start-logo">
+                    <div class="s-square"></div>
+                    <div class="s-square"></div>
+                    <div class="s-square"></div>
+                    <div class="s-square"></div>
+                </div>
+            </div>
+            <div id="search-bar">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Поиск приложений..." id="search-input">
+            </div>
+            <div id="taskbar-apps"></div>
+            <div id="system-tray">
+                <span class="tray-icon" id="notif-btn" title="Уведомления">🔔</span>
+                <span class="tray-icon" id="wifi-icon">📶</span>
+                <span class="tray-icon" id="volume-icon">🔊</span>
+                <span class="tray-icon" id="battery-icon">🔋</span>
+                <div id="taskbar-clock">
+                    <span id="clock-time">12:00</span>
+                    <span id="clock-date">01.01.2026</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Menu -->
+        <div id="start-menu" class="hidden">
+            <div class="start-menu-header">
+                <h2>Windows 12</h2>
+                <span class="start-version">by Владеш & Вихрум</span>
+            </div>
+            <div class="start-menu-search">
+                <input type="text" placeholder="Найти приложение..." id="start-search-input">
+            </div>
+            <div class="start-menu-pinned">
+                <h3>Закреплённые</h3>
+                <div class="pinned-apps">
+                    <div class="pinned-app" data-app="terminal">
+                        <div class="pinned-icon">🖥️</div>
+                        <span>Терминал</span>
+                    </div>
+                    <div class="pinned-app" data-app="filemanager">
+                        <div class="pinned-icon">📁</div>
+                        <span>Файлы</span>
+                    </div>
+                    <div class="pinned-app" data-app="browser">
+                        <div class="pinned-icon">🌐</div>
+                        <span>Браузер</span>
+                    </div>
+                    <div class="pinned-app" data-app="editor">
+                        <div class="pinned-icon">📝</div>
+                        <span>Редактор</span>
+                    </div>
+                    <div class="pinned-app" data-app="calculator">
+                        <div class="pinned-icon">🧮</div>
+                        <span>Калькулятор</span>
+                    </div>
+                    <div class="pinned-app" data-app="settings">
+                        <div class="pinned-icon">⚙️</div>
+                        <span>Настройки</span>
+                    </div>
+                    <div class="pinned-app" data-app="paint">
+                        <div class="pinned-icon">🎨</div>
+                        <span>Рисовалка</span>
+                    </div>
+                    <div class="pinned-app" data-app="music">
+                        <div class="pinned-icon">🎵</div>
+                        <span>Музыка</span>
+                    </div>
+                    <div class="pinned-app" data-app="snake">
+                        <div class="pinned-icon">🐍</div>
+                        <span>Змейка</span>
+                    </div>
+                    <div class="pinned-app" data-app="taskmanager">
+                        <div class="pinned-icon">📊</div>
+                        <span>Задачи</span>
+                    </div>
+                    <div class="pinned-app" data-app="about">
+                        <div class="pinned-icon">ℹ️</div>
+                        <span>О системе</span>
+                    </div>
+                    <div class="pinned-app" data-app="weather">
+                        <div class="pinned-icon">🌤️</div>
+                        <span>Погода</span>
+                    </div>
+                </div>
+            </div>
+            <div class="start-menu-footer">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <span>Пользователь</span>
+                </div>
+                <div class="power-btn" id="power-btn">⏻</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/kernel.js"></script>
+    <script src="js/window-manager.js"></script>
+    <script src="js/taskbar.js"></script>
+    <script src="js/start-menu.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/desktop.js"></script>
+</body>
+</html>

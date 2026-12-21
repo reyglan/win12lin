@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+        .logo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            width: 80px;
+            height: 80px;
+            margin-bottom: 25px;
+        }
+        .logo-square {
+            background: linear-gradient(135deg, #0078d4, #4a90d9);
+            border-radius: 4px;
+        }
+        h1 {
+            font-size: 32px;
+            font-weight: 300;
+            margin-bottom: 5px;
+        }
+        .version {
+            color: rgba(255,255,255,0.5);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .info-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px 30px;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-row .label { color: rgba(255,255,255,0.5); font-size: 13px; }
+        .info-row .value { font-size: 13px; color: #89b4fa; }
+        .developers {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .developers p {
+            color: rgba(255,255,255,0.4);
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        .developers .names {
+            font-size: 16px;
+            color: #f38ba8;
+            font-weight: 500;
+        }
+        .fun-fact {
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: rgba(137, 180, 250, 0.1);
+            border-radius: 8px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            max-width: 400px;
+        }
+    </style>
+</head>
+<body>
+    <div class="logo">
+        <div class="logo-square"></div>
+        <div class="logo-square"></div>
+        <div class="logo-square"></div>
+        <div class="logo-square"></div>
+    </div>
+    <h1>Windows 12</h1>
+    <div class="version">Версия 12.0.1 (Сборка 2026.01)</div>
+    
+    <div class="info-card">
+        <div class="info-row">
+            <span class="label">Операционная система</span>
+            <span class="value">Windows 12 Pro</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Ядро</span>
+            <span class="value">Linux 6.8.0-win12</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Оболочка</span>
+            <span class="value">HTML5 / CSS3 / ES6+</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Оконный менеджер</span>
+            <span class="value">Win12-WM v2.0</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Архитектура</span>
+            <span class="value">x86_64</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Файловая система</span>
+            <span class="value">WinFS (JS Object)</span>
+        </div>
+    </div>
+    
+    <div class="developers">
+        <p>Разработано с ❤️</p>
+        <div class="names">Владеш & Вихрум</div>
+    </div>
+    
+    <div class="fun-fact">
+        💡 Факт: Эта операционная система полностью работает в браузере!<br>
+        Ядро Linux управляет процессами, а визуальная оболочка — это HTML.
+    </div>
+</body>
+</html>

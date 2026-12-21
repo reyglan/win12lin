@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1a1a2e;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .browser-toolbar {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background: #16213e;
+            gap: 6px;
+            border-bottom: 1px solid #0f3460;
+        }
+        .browser-toolbar button {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .browser-toolbar button:hover { background: rgba(255,255,255,0.1); color: white; }
+        .url-bar {
+            flex: 1;
+            background: #0f3460;
+            border: 1px solid #1a4080;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            outline: none;
+        }
+        .url-bar:focus { border-color: #4a90d9; }
+        .tab-bar {
+            display: flex;
+            background: #0d1b36;
+            padding: 4px 8px 0;
+            gap: 2px;
+        }
+        .tab {
+            padding: 6px 15px;
+            background: #16213e;
+            border-radius: 6px 6px 0 0;
+            font-size: 11px;
+            color: #aaa;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tab.active { background: #1a1a2e; color: white; }
+        .tab .close-tab { font-size: 10px; opacity: 0.5; }
+        .tab .close-tab:hover { opacity: 1; }
+        .browser-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .search-container {
+            margin-top: 80px;
+            text-align: center;
+        }
+        .search-container h1 {
+            font-size: 42px;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #4a90d9, #e040fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 300;
+        }
+        .search-box {
+            display: flex;
+            background: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 25px;
+            padding: 3px;
+            width: 500px;
+            max-width: 90vw;
+        }
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            font-size: 14px;
+            outline: none;
+        }
+        .search-box button {
+            background: #4a90d9;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 22px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .search-box button:hover { background: #5aa0e9; }
+        .quick-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .quick-link {
+            background: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            text-align: center;
+            width: 100px;
+            transition: all 0.2s;
+        }
+        .quick-link:hover { background: #1a3060; transform: translateY(-2px); }
+        .quick-link .ql-icon { font-size: 24px; margin-bottom: 5px; }
+        .quick-link .ql-name { font-size: 11px; color: #aaa; }
+        .result-page { display: none; width: 100%; max-width: 600px; }
+        .result-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #16213e;
+            border-radius: 8px;
+        }
+        .result-item h3 { color: #4a90d9; font-size: 15px; margin-bottom: 5px; }
+        .result-item p { color: #aaa; font-size: 12px; line-height: 1.5; }
+        .result-item .url { color: #44aa44; font-size: 11px; margin-bottom: 3px; }
+    </style>
+</head>
+<body>
+    <div class="tab-bar">
+        <div class="tab active">🌐 Новая вкладка <span class="close-tab">✕</span></div>
+    </div>
+    <div class="browser-toolbar">
+        <button title="Назад">←</button>
+        <button title="Вперёд">→</button>
+        <button title="Обновить">⟳</button>
+        <input class="url-bar" id="url-bar" placeholder="Введите адрес или поисковый запрос..." value="win12://newtab">
+    </div>
+    <div class="browser-content">
+        <div class="search-container" id="home-page">
+            <h1>WinBrowser</h1>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Поиск в интернете...">
+                <button id="search-btn">Найти</button>
+            </div>
+            <div class="quick-links">
+                <div class="quick-link" data-url="win12://docs">
+                    <div class="ql-icon">📚</div>
+                    <div class="ql-name">Документация</div>
+                </div>
+                <div class="quick-link" data-url="win12://news">
+                    <div class="ql-icon">📰</div>
+                    <div class="ql-name">Новости</div>
+                </div>
+                <div class="quick-link" data-url="win12://games">
+                    <div class="ql-icon">🎮</div>
+                    <div class="ql-name">Игры</div>
+                </div>
+                <div class="quick-link" data-url="win12://dev">
+                    <div class="ql-icon">💻</div>
+                    <div class="ql-name">Разработка</div>
+                </div>
+            </div>
+        </div>
+        <div class="result-page" id="results-page"></div>
+    </div>
+    
+    <script>
+        const searchInput = document.getElementById('search-input');
+        const urlBar = document.getElementById('url-bar');
+        const homePage = document.getElementById('home-page');
+        const resultsPage = document.getElementById('results-page');
+        
+        function search(query) {
+            homePage.style.display = 'none';
+            resultsPage.style.display = 'block';
+            urlBar.value = `win12://search?q=${encodeURIComponent(query)}`;
+            
+            const results = [
+                { title: `${query} — Википедия`, url: 'win12://wiki/' + query, desc: `Подробная статья о "${query}". Информация, факты и история.` },
+                { title: `${query} - последние новости`, url: 'win12://news/' + query, desc: `Свежие новости и обновления по теме "${query}".` },
+                { title: `Как использовать ${query} — Руководство`, url: 'win12://docs/guide/' + query, desc: `Полное руководство по использованию "${query}" с примерами.` },
+                { title: `${query} на GitHub`, url: 'win12://github/' + query, desc: `Репозитории и проекты связанные с "${query}". Open Source решения.` }
+            ];
+            
+            resultsPage.innerHTML = `<p style="color:#666;margin-bottom:20px;font-size:12px;">Результаты для: "${query}"</p>`;
+            results.forEach(r => {
+                resultsPage.innerHTML += `
+                    <div class="result-item">
+                        <div class="url">${r.url}</div>
+                        <h3>${r.title}</h3>
+                        <p>${r.desc}</p>
+                    </div>
+                `;
+            });
+        }
+        
+        document.getElementById('search-btn').addEventListener('click', () => {
+            if (searchInput.value.trim()) search(searchInput.value.trim());
+        });
+        
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && searchInput.value.trim()) search(searchInput.value.trim());
+        });
+        
+        urlBar.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const val = urlBar.value.trim();
+                if (val === 'win12://newtab') {
+                    homePage.style.display = '';
+                    resultsPage.style.display = 'none';
+                } else if (val.startsWith('win12://search?q=')) {
+                    // already searching
+                } else {
+                    search(val);
+                }
+            }
+        });
+        
+        document.querySelectorAll('.quick-link').forEach(link => {
+            link.addEventListener('click', () => {
+                urlBar.value = link.dataset.url;
+                homePage.style.display = 'none';
+                resultsPage.style.display = 'block';
+                resultsPage.innerHTML = `
+                    <div class="result-item">
+                        <h3>${link.querySelector('.ql-name').textContent}</h3>
+                        <p>Эта страница находится в разработке. Скоро здесь появится контент!</p>
+                    </div>
+                `;
+            });
+        });
+    </script>
+</body>
+</html>

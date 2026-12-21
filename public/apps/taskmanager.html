@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1a1a2e;
+            color: #cdd6f4;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .tm-header {
+            display: flex;
+            padding: 10px 15px;
+            background: #181825;
+            border-bottom: 1px solid #313244;
+            gap: 15px;
+        }
+        .tm-tab {
+            padding: 6px 14px;
+            font-size: 12px;
+            color: #6c7086;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+        .tm-tab:hover { color: #cdd6f4; }
+        .tm-tab.active { color: #89b4fa; background: rgba(137,180,250,0.1); }
+        .tm-content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+        
+        /* Performance Tab */
+        .perf-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        .perf-card {
+            background: #181825;
+            border: 1px solid #313244;
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .perf-card h4 {
+            font-size: 11px;
+            color: #6c7086;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .perf-value {
+            font-size: 24px;
+            font-weight: 300;
+            margin-bottom: 5px;
+        }
+        .perf-bar {
+            height: 4px;
+            background: #313244;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .perf-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1s ease;
+        }
+        .perf-detail {
+            font-size: 10px;
+            color: #6c7086;
+            margin-top: 6px;
+        }
+        
+        /* Processes Tab */
+        .proc-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .proc-table th {
+            text-align: left;
+            padding: 8px 12px;
+            font-size: 11px;
+            color: #6c7086;
+            background: #181825;
+            border-bottom: 1px solid #313244;
+            position: sticky;
+            top: 0;
+            cursor: pointer;
+        }
+        .proc-table th:hover { color: #cdd6f4; }
+        .proc-table td {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-bottom: 1px solid rgba(49,50,68,0.5);
+        }
+        .proc-table tr:hover td { background: rgba(137,180,250,0.05); }
+        .proc-list { flex: 1; overflow-y: auto; }
+        .proc-status { 
+            display: inline-block; 
+            width: 6px; height: 6px; 
+            border-radius: 50%; 
+            margin-right: 6px; 
+        }
+        .proc-status.running { background: #a6e3a1; }
+        .proc-status.suspended { background: #f9e2af; }
+        .tm-footer {
+            padding: 8px 15px;
+            background: #181825;
+            border-top: 1px solid #313244;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #6c7086;
+        }
+        .btn-end {
+            background: #f38ba8;
+            color: #1a1a2e;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-end:hover { background: #eba0ac; }
+        .graph-canvas {
+            width: 100%;
+            height: 40px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="tm-header">
+        <div class="tm-tab active" data-tab="processes">Процессы</div>
+        <div class="tm-tab" data-tab="performance">Производительность</div>
+    </div>
+    <div class="tm-content">
+        <div id="tab-processes" class="proc-list">
+            <table class="proc-table">
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>PID</th>
+                        <th>Статус</th>
+                        <th>Память</th>
+                        <th>CPU</th>
+                    </tr>
+                </thead>
+                <tbody id="proc-body"></tbody>
+            </table>
+        </div>
+        <div id="tab-performance" style="display:none;">
+            <div class="perf-grid">
+                <div class="perf-card">
+                    <h4>🖥️ CPU</h4>
+                    <div class="perf-value" id="cpu-val">12%</div>
+                    <div class="perf-bar"><div class="perf-bar-fill" id="cpu-bar" style="width:12%;background:#89b4fa;"></div></div>
+                    <canvas class="graph-canvas" id="cpu-graph"></canvas>
+                    <div class="perf-detail">Intel Core i7 @ 3.6GHz • 8 ядер</div>
+                </div>
+                <div class="perf-card">
+                    <h4>💾 Память</h4>
+                    <div class="perf-value" id="mem-val">4.2 GB</div>
+                    <div class="perf-bar"><div class="perf-bar-fill" id="mem-bar" style="width:52%;background:#a6e3a1;"></div></div>
+                    <canvas class="graph-canvas" id="mem-graph"></canvas>
+                    <div class="perf-detail">4.2 / 8.0 GB использовано</div>
+                </div>
+                <div class="perf-card">
+                    <h4>💿 Диск</h4>
+                    <div class="perf-value" id="disk-val">2.1 MB/s</div>
+                    <div class="perf-bar"><div class="perf-bar-fill" id="disk-bar" style="width:15%;background:#f9e2af;"></div></div>
+                    <canvas class="graph-canvas" id="disk-graph"></canvas>
+                    <div class="perf-detail">NVMe SSD • 512 GB</div>
+                </div>
+                <div class="perf-card">
+                    <h4>🌐 Сеть</h4>
+                    <div class="perf-value" id="net-val">0.8 MB/s</div>
+                    <div class="perf-bar"><div class="perf-bar-fill" id="net-bar" style="width:8%;background:#f38ba8;"></div></div>
+                    <canvas class="graph-canvas" id="net-graph"></canvas>
+                    <div class="perf-detail">Wi-Fi • Win12-Network</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="tm-footer">
+        <span id="proc-count">Процессов: 0</span>
+        <button class="btn-end" id="btn-end-task">Снять задачу</button>
+    </div>
+    
+    <script>
+        const processes = [
+            { name: 'System', pid: 4, status: 'running', mem: '0.1 MB', cpu: '0%' },
+            { name: 'Linux Kernel', pid: 0, status: 'running', mem: '45.2 MB', cpu: '2%' },
+            { name: 'Win12-Shell', pid: 101, status: 'running', mem: '128.4 MB', cpu: '3%' },
+            { name: 'WindowManager', pid: 102, status: 'running', mem: '64.1 MB', cpu: '1%' },
+            { name: 'Desktop Composer', pid: 103, status: 'running', mem: '89.7 MB', cpu: '4%' },
+            { name: 'Terminal', pid: 201, status: 'running', mem: '12.3 MB', cpu: '0%' },
+            { name: 'File Manager', pid: 202, status: 'running', mem: '34.5 MB', cpu: '0%' },
+            { name: 'Network Service', pid: 150, status: 'running', mem: '22.8 MB', cpu: '1%' },
+            { name: 'Audio Service', pid: 151, status: 'running', mem: '18.4 MB', cpu: '0%' },
+            { name: 'Update Service', pid: 160, status: 'suspended', mem: '8.2 MB', cpu: '0%' },
+            { name: 'Security Center', pid: 170, status: 'running', mem: '42.1 MB', cpu: '1%' },
+            { name: 'Clipboard Manager', pid: 180, status: 'running', mem: '5.6 MB', cpu: '0%' },
+        ];
+        
+        let selectedProcess = null;
+        
+        function renderProcesses() {
+            const tbody = document.getElementById('proc-body');
+            tbody.innerHTML = '';
+            processes.forEach((p, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span class="proc-status ${p.status}"></span>${p.name}</td>
+                    <td>${p.pid}</td>
+                    <td>${p.status === 'running' ? 'Выполняется' : 'Приостановлен'}</td>
+                    <td>${p.mem}</td>
+                    <td>${p.cpu}</td>
+                `;
+                tr.addEventListener('click', () => {
+                    document.querySelectorAll('.proc-table tr').forEach(r => r.style.background = '');
+                    tr.style.background = 'rgba(137,180,250,0.1)';
+                    selectedProcess = i;
+                });
+                tbody.appendChild(tr);
+            });
+            document.getElementById('proc-count').textContent = `Процессов: ${processes.length}`;
+        }
+        
+        // Tabs
+        document.querySelectorAll('.tm-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tm-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-processes').style.display = tab.dataset.tab === 'processes' ? '' : 'none';
+                document.getElementById('tab-performance').style.display = tab.dataset.tab === 'performance' ? '' : 'none';
+            });
+        });
+        
+        // End task
+        document.getElementById('btn-end-task').addEventListener('click', () => {
+            if (selectedProcess !== null && processes[selectedProcess].pid > 100) {
+                processes.splice(selectedProcess, 1);
+                selectedProcess = null;
+                renderProcesses();
+            }
+        });
+        
+        // Performance graphs
+        const graphs = {
+            cpu: { data: [], color: '#89b4fa' },
+            mem: { data: [], color: '#a6e3a1' },
+            disk: { data: [], color: '#f9e2af' },
+            net: { data: [], color: '#f38ba8' }
+        };
+        
+        function drawGraph(canvasId, graphData) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.offsetWidth;
+            const h = canvas.height = canvas.offsetHeight;
+            
+            ctx.clearRect(0, 0, w, h);
+            
+            if (graphData.data.length < 2) return;
+            
+            ctx.beginPath();
+            ctx.strokeStyle = graphData.color;
+            ctx.lineWidth = 1.5;
+            
+            const step = w / (graphData.data.length - 1);
+            graphData.data.forEach((val, i) => {
+                const x = i * step;
+                const y = h - (val / 100) * h;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            
+            // Fill
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fillStyle = graphData.color + '20';
+            ctx.fill();
+        }
+        
+        function updatePerformance() {
+            const cpu = Math.floor(Math.random() * 30) + 5;
+            const mem = Math.floor(Math.random() * 10) + 48;
+            const disk = Math.floor(Math.random() * 25) + 5;
+            const net = Math.floor(Math.random() * 15) + 2;
+            
+            document.getElementById('cpu-val').textContent = cpu + '%';
+            document.getElementById('cpu-bar').style.width = cpu + '%';
+            document.getElementById('mem-val').textContent = (mem / 100 * 8).toFixed(1) + ' GB';
+            document.getElementById('mem-bar').style.width = mem + '%';
+            document.getElementById('disk-val').textContent = (disk * 0.5).toFixed(1) + ' MB/s';
+            document.getElementById('disk-bar').style.width = disk + '%';
+            document.getElementById('net-val').textContent = (net * 0.1).toFixed(1) + ' MB/s';
+            document.getElementById('net-bar').style.width = net + '%';
+            
+            graphs.cpu.data.push(cpu);
+            graphs.mem.data.push(mem);
+            graphs.disk.data.push(disk);
+            graphs.net.data.push(net);
+            
+            Object.values(graphs).forEach(g => { if (g.data.length > 60) g.data.shift(); });
+            
+            drawGraph('cpu-graph', graphs.cpu);
+            drawGraph('mem-graph', graphs.mem);
+            drawGraph('disk-graph', graphs.disk);
+            drawGraph('net-graph', graphs.net);
+        }
+        
+        renderProcesses();
+        setInterval(updatePerformance, 1000);
+        setTimeout(updatePerformance, 100);
+    </script>
+</body>
+</html>

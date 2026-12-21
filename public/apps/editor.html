@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .editor-toolbar {
+            display: flex;
+            align-items: center;
+            padding: 6px 10px;
+            background: #181825;
+            border-bottom: 1px solid #313244;
+            gap: 5px;
+        }
+        .editor-toolbar button {
+            background: #313244;
+            border: none;
+            color: #cdd6f4;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .editor-toolbar button:hover { background: #45475a; }
+        .editor-tabs {
+            display: flex;
+            background: #11111b;
+            padding: 0;
+        }
+        .editor-tab {
+            padding: 6px 15px;
+            font-size: 11px;
+            color: #6c7086;
+            cursor: pointer;
+            border-right: 1px solid #313244;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .editor-tab.active { background: #1e1e2e; color: #cdd6f4; }
+        .editor-area {
+            flex: 1;
+            display: flex;
+        }
+        .line-numbers {
+            background: #181825;
+            padding: 10px 8px;
+            text-align: right;
+            color: #45475a;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            min-width: 40px;
+            overflow: hidden;
+            user-select: none;
+        }
+        .code-editor {
+            flex: 1;
+            background: #1e1e2e;
+            color: #cdd6f4;
+            border: none;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            tab-size: 4;
+        }
+        .status-bar {
+            padding: 3px 12px;
+            background: #181825;
+            border-top: 1px solid #313244;
+            font-size: 11px;
+            color: #6c7086;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <div class="editor-toolbar">
+        <button id="btn-new">📄 Новый</button>
+        <button id="btn-save">💾 Сохранить</button>
+        <button id="btn-undo">↩ Отменить</button>
+        <button id="btn-redo">↪ Повторить</button>
+        <span style="flex:1"></span>
+        <button id="btn-wordwrap">Перенос</button>
+    </div>
+    <div class="editor-tabs">
+        <div class="editor-tab active">📝 безымянный.txt</div>
+    </div>
+    <div class="editor-area">
+        <div class="line-numbers" id="line-numbers">1</div>
+        <textarea class="code-editor" id="editor" spellcheck="false" placeholder="Начните вводить текст..."></textarea>
+    </div>
+    <div class="status-bar">
+        <span id="status-info">Строка 1, Столбец 1</span>
+        <span>UTF-8 | TXT</span>
+    </div>
+    
+    <script>
+        const editor = document.getElementById('editor');
+        const lineNumbers = document.getElementById('line-numbers');
+        const statusInfo = document.getElementById('status-info');
+        
+        function updateLineNumbers() {
+            const lines = editor.value.split('\n').length;
+            let nums = '';
+            for (let i = 1; i <= lines; i++) {
+                nums += i + '\n';
+            }
+            lineNumbers.textContent = nums;
+        }
+        
+        function updateStatus() {
+            const pos = editor.selectionStart;
+            const text = editor.value.substring(0, pos);
+            const line = text.split('\n').length;
+            const col = pos - text.lastIndexOf('\n');
+            statusInfo.textContent = `Строка ${line}, Столбец ${col}`;
+        }
+        
+        editor.addEventListener('input', () => {
+            updateLineNumbers();
+            updateStatus();
+        });
+        
+        editor.addEventListener('click', updateStatus);
+        editor.addEventListener('keyup', updateStatus);
+        
+        editor.addEventListener('scroll', () => {
+            lineNumbers.scrollTop = editor.scrollTop;
+        });
+        
+        editor.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = editor.selectionStart;
+                const end = editor.selectionEnd;
+                editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
+                editor.selectionStart = editor.selectionEnd = start + 4;
+                updateLineNumbers();
+            }
+        });
+        
+        document.getElementById('btn-new').addEventListener('click', () => {
+            editor.value = '';
+            updateLineNumbers();
+        });
+        
+        document.getElementById('btn-save').addEventListener('click', () => {
+            const blob = new Blob([editor.value], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'document.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+        
+        // Default content
+        editor.value = `# Добро пожаловать в Windows 12 Editor!\n\nЭто текстовый редактор в системе Windows 12.\nРазработчики: Владеш и Вихрум\n\n// Ядро: Linux 6.8.0-win12\n// Оболочка: HTML/CSS/JS\n\nfunction привет() {\n    console.log("Привет из Windows 12!");\n}\n`;
+        updateLineNumbers();
+    </script>
+</body>
+</html>

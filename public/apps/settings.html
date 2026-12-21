@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+        }
+        .settings-nav {
+            width: 200px;
+            background: #181825;
+            border-right: 1px solid #313244;
+            padding: 15px 0;
+            overflow-y: auto;
+        }
+        .nav-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.15s;
+        }
+        .nav-item:hover { background: #313244; }
+        .nav-item.active { background: #313244; border-left: 3px solid #89b4fa; }
+        .settings-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+        .settings-section { display: none; }
+        .settings-section.active { display: block; }
+        .settings-section h2 { font-size: 22px; margin-bottom: 20px; font-weight: 500; }
+        .setting-group {
+            background: #181825;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #313244;
+        }
+        .setting-row:last-child { border-bottom: none; }
+        .setting-label { font-size: 13px; }
+        .setting-desc { font-size: 11px; color: #6c7086; margin-top: 3px; }
+        .toggle {
+            width: 40px;
+            height: 22px;
+            background: #45475a;
+            border-radius: 11px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+        }
+        .toggle.on { background: #89b4fa; }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        .toggle.on::after { transform: translateX(18px); }
+        .slider-container { display: flex; align-items: center; gap: 10px; }
+        .slider {
+            -webkit-appearance: none;
+            width: 120px;
+            height: 4px;
+            background: #45475a;
+            border-radius: 2px;
+            outline: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #89b4fa;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .info-item {
+            background: #11111b;
+            padding: 12px;
+            border-radius: 6px;
+        }
+        .info-item .label { font-size: 11px; color: #6c7086; }
+        .info-item .value { font-size: 14px; margin-top: 4px; color: #89b4fa; }
+    </style>
+</head>
+<body>
+    <div class="settings-nav">
+        <div class="nav-item active" data-section="system">🖥️ Система</div>
+        <div class="nav-item" data-section="display">🖼️ Экран</div>
+        <div class="nav-item" data-section="sound">🔊 Звук</div>
+        <div class="nav-item" data-section="network">📶 Сеть</div>
+        <div class="nav-item" data-section="personalize">🎨 Персонализация</div>
+        <div class="nav-item" data-section="about">ℹ️ О программе</div>
+    </div>
+    <div class="settings-content">
+        <div class="settings-section active" id="section-system">
+            <h2>Система</h2>
+            <div class="setting-group">
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Уведомления</div>
+                        <div class="setting-desc">Показывать системные уведомления</div>
+                    </div>
+                    <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                </div>
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Автосохранение</div>
+                        <div class="setting-desc">Автоматически сохранять настройки</div>
+                    </div>
+                    <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                </div>
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Анимации</div>
+                        <div class="setting-desc">Включить анимации интерфейса</div>
+                    </div>
+                    <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                </div>
+            </div>
+        </div>
+        <div class="settings-section" id="section-display">
+            <h2>Экран</h2>
+            <div class="setting-group">
+                <div class="setting-row">
+                    <div class="setting-label">Яркость</div>
+                    <div class="slider-container">
+                        <input type="range" class="slider" min="0" max="100" value="80">
+                        <span>80%</span>
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-label">Ночной режим</div>
+                    <div class="toggle" onclick="this.classList.toggle('on')"></div>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-label">Масштабирование</div>
+                    <div class="slider-container">
+                        <input type="range" class="slider" min="100" max="200" value="100">
+                        <span>100%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="settings-section" id="section-sound">
+            <h2>Звук</h2>
+            <div class="setting-group">
+                <div class="setting-row">
+                    <div class="setting-label">Громкость</div>
+                    <div class="slider-container">
+                        <input type="range" class="slider" min="0" max="100" value="65">
+                        <span>65%</span>
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-label">Звуки уведомлений</div>
+                    <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                </div>
+            </div>
+        </div>
+        <div class="settings-section" id="section-network">
+            <h2>Сеть</h2>
+            <div class="setting-group">
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Wi-Fi</div>
+                        <div class="setting-desc">Подключено: Win12-Network</div>
+                    </div>
+                    <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                </div>
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Bluetooth</div>
+                        <div class="setting-desc">Выключен</div>
+                    </div>
+                    <div class="toggle" onclick="this.classList.toggle('on')"></div>
+                </div>
+            </div>
+        </div>
+        <div class="settings-section" id="section-personalize">
+            <h2>Персонализация</h2>
+            <div class="setting-group">
+                <div class="setting-row">
+                    <div class="setting-label">Тема</div>
+                    <select style="background:#313244;color:#cdd6f4;border:none;padding:5px 10px;border-radius:4px;">
+                        <option>Тёмная</option>
+                        <option>Светлая</option>
+                        <option>Системная</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-label">Акцентный цвет</div>
+                    <div style="display:flex;gap:8px;">
+                        <div style="width:24px;height:24px;background:#89b4fa;border-radius:50%;cursor:pointer;border:2px solid white;"></div>
+                        <div style="width:24px;height:24px;background:#f38ba8;border-radius:50%;cursor:pointer;"></div>
+                        <div style="width:24px;height:24px;background:#a6e3a1;border-radius:50%;cursor:pointer;"></div>
+                        <div style="width:24px;height:24px;background:#fab387;border-radius:50%;cursor:pointer;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="settings-section" id="section-about">
+            <h2>О программе</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label">ОС</div>
+                    <div class="value">Windows 12</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Версия</div>
+                    <div class="value">12.0.1</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Ядро</div>
+                    <div class="value">Linux 6.8.0-win12</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Оболочка</div>
+                    <div class="value">HTML/CSS/JS</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Разработчики</div>
+                    <div class="value">Владеш & Вихрум</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Архитектура</div>
+                    <div class="value">x86_64</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+                item.classList.add('active');
+                document.getElementById('section-' + item.dataset.section).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
